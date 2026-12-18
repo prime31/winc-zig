@@ -5,13 +5,14 @@
   "license": "MIT",
   "id": "prime31.zig",
   "name": "%plugin.name%",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "winc": ">=0.3.798",
   "description": "%plugin.description%",
   "permissions": [
     { "kind": "process", "command": "zig" },
     { "kind": "process", "command": "zls" },
     { "kind": "process", "command": "sh", "args": ["${plugin:dir}/scripts/steps.sh"] },
+    { "kind": "process", "command": "sh", "args": ["${plugin:dir}/scripts/step-args.sh"] },
     { "kind": "process", "command": "python3", "args": ["${plugin:dir}/scripts/tasks.py"] }
   ],
   "problemPatterns": {
@@ -81,6 +82,28 @@
           }
         },
         "required": true
+      },
+      {
+        "key": "argsStep",
+        "title": "%input.step.title%",
+        "description": "%input.step.description%",
+        "type": "choice",
+        "discover": {
+          "command": {
+            "command": "sh",
+            "shell": false,
+            "args": ["${plugin:dir}/scripts/steps.sh"],
+            "cwd": "${project:root}/${setting:projectFolder}"
+          }
+        },
+        "required": true
+      },
+      {
+        "key": "stepArgs",
+        "title": "%input.stepArgs.title%",
+        "description": "%input.stepArgs.description%",
+        "type": "text",
+        "placeholder": "%input.stepArgs.placeholder%"
       }
     ],
     "languageServers": [{ "language": "zig", "command": "zls" }],
@@ -224,6 +247,24 @@
           "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
           "settings": { "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"] }
         },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-step-args",
+        "title": "%command.buildStepArgs%",
+        "shell": false,
+        "command": "sh",
+        "args": [
+          "${plugin:dir}/scripts/step-args.sh",
+          "${setting:optimize}",
+          "${input:argsStep}",
+          "${input:stepArgs}"
+        ],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "platforms": ["macos", "linux"],
+        "when": { "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"] },
         "problemPattern": "location"
       },
       {
@@ -386,6 +427,11 @@
       { "command": "prime31.zig.build", "where": ["folder"], "title": "%menu.build%" },
       { "command": "prime31.zig.build-summary", "where": ["folder"], "title": "%menu.buildSummary%" },
       { "command": "prime31.zig.build-step", "where": ["folder"], "title": "%menu.buildStep%" },
+      {
+        "command": "prime31.zig.build-step-args",
+        "where": ["folder"],
+        "title": "%menu.buildStepArgs%"
+      },
       { "command": "prime31.zig.build-run", "where": ["folder"], "title": "%menu.buildRun%" },
       { "command": "prime31.zig.build-test", "where": ["folder"], "title": "%menu.buildTest%" },
       { "command": "prime31.zig.fmt", "where": ["folder"], "title": "%menu.fmt%" },

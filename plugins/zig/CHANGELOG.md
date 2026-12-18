@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Build Step with Arguments… asks for a step and for arguments and runs
+  `zig build <step> -- <arguments>`, on macOS and Linux.
+
 ## 1.5.0
 
 - The plugin id is `prime31.zig`. It is a fork of the official `winc.zig` plugin.

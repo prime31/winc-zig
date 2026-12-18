@@ -10,7 +10,8 @@ remove `winc.zig` while this one is on, or every command appears twice.
 
 ## Requirements
 
-The plugin starts `zig`, `zls` and `python3`, and `sh` for a script that lists the build steps.
+The plugin starts `zig`, `zls` and `python3`, and `sh` for the scripts behind the two Build Step
+commands.
 
 - **Zig.** `brew install zig` on macOS, `winget install zig.zig` on Windows, or the archive from
   ziglang.org/download with its folder on `PATH`. Distribution packages on Linux are often older
@@ -42,6 +43,7 @@ Zig in the Winc settings (`format.commands`) is used instead of the one from the
 | Zig: Build | Saves all files and runs `zig build` in the terminal, in the project folder. |
 | Zig: Build with Summary | Saves all files and runs `zig build --summary all` in the terminal, which prints every step and its result after the build. |
 | Zig: Build Step… | Lists the steps of `build.zig` that `zig build -l` reports, then saves all files and runs `zig build <step>` in the terminal. |
+| Zig: Build Step with Arguments… | Asks for a step and for arguments, then saves all files and runs `zig build <step> -- <arguments>` in the terminal. |
 | Zig: Build and Run | Saves all files and runs `zig build run` in the terminal, in the project folder. |
 | Zig: Run Tests | Saves all files and runs `zig build test` in the terminal, in the project folder. |
 | Zig: Format Project | Saves all files and runs `zig fmt .` in the terminal, in the project folder. It rewrites the Zig files in place and lists the files it changed. |
@@ -52,8 +54,9 @@ Every command runs in the terminal, so the terminal opens when a build starts.
 
 **Where they appear.** Run File is available for `.zig` files. It has a plugin toolbar button, the
 key binding `ctrl+alt+n` in Zig documents, and an entry in the file, tab and editor menus. Build,
-Build with Summary, Build Step…, Build and Run, Run Tests and Format Project need `build.zig` in
-the project folder, or up to two folders below it, and are in the folder menu of the file tree.
+Build with Summary, Build Step…, Build Step with Arguments…, Build and Run, Run Tests and Format
+Project need `build.zig` in the project folder, or up to two folders below it, and are in the
+folder menu of the file tree.
 Build and Run Tests also have plugin toolbar buttons in Zig documents. The two task commands need
 `.vscode/tasks.json` in the project folder. Run Task… also has a plugin toolbar button in Zig
 documents and an entry in the project menu.
@@ -71,6 +74,14 @@ Build Step… runs `zig build -l` each time it opens and lists every step with i
 default step is marked. The last step you ran in the project is selected first. Listing the steps
 compiles `build.zig`, so the list can take a moment after the file changes, and a `build.zig` that
 does not compile gives an empty list.
+
+Build Step with Arguments… is for a step whose program reads arguments, such as
+`zig build bake -- --world levels/one.world`. It shows the same list of steps and a field for the
+arguments. Zig does not report which steps take arguments, so the plugin cannot mark them. A step
+description that names its arguments, such as `b.step("bake", "Bake a world: --world <file>")`,
+shows up in the list. The arguments are split into words as in a terminal, so quotes, `~`, `$VAR`
+and `*` work, and paths are relative to the folder that holds `build.zig`. The command remembers
+its last step and arguments for each project, apart from the step of Build Step….
 
 ## Tasks
 
@@ -119,7 +130,8 @@ trust. The task list shows each command line before you choose.
   where `.vscode/tasks.json` is.
 - In a remote project the `zig` commands run on the remote host, which needs Zig installed. The
   task commands use a script in the plugin folder, so they are available in local projects only.
-- Build Step… and the task commands are available on macOS and Linux, in local projects.
+- Build Step…, Build Step with Arguments… and the task commands are available on macOS and Linux,
+  in local projects.
 - Run Task… needs an open file, because a task may use `${file}`. Run Default Build Task does not.
 - Tasks in `dependsOn` run in sequence, also with `"dependsOrder": "parallel"`. `problemMatcher`,
   `presentation`, `isBackground` and `inputs` are ignored.

@@ -6,6 +6,7 @@
   "command.build": "Zig: Build",
   "command.buildSummary": "Zig: Build with Summary",
   "command.buildStep": "Zig: Build Step…",
+  "command.buildStepArgs": "Zig: Build Step with Arguments…",
   "command.buildRun": "Zig: Build and Run",
   "command.buildTest": "Zig: Run Tests",
   "command.fmt": "Zig: Format Project",
@@ -21,6 +22,7 @@
   "menu.build": "Build",
   "menu.buildSummary": "Build with Summary",
   "menu.buildStep": "Build Step…",
+  "menu.buildStepArgs": "Build Step with Arguments…",
   "menu.buildRun": "Build and Run",
   "menu.buildTest": "Run Tests",
   "menu.fmt": "Format Project",
@@ -32,13 +34,17 @@
   "input.step.title": "Step",
   "input.step.description": "The steps that zig build -l lists for build.zig in the project folder.",
 
+  "input.stepArgs.title": "Arguments",
+  "input.stepArgs.description": "Passed to the step after --, as in zig build <step> -- <arguments>. Quotes, ~ and $VAR work as in a terminal. Paths are relative to the folder that holds build.zig.",
+  "input.stepArgs.placeholder": "--world path/to/file.world",
+
   "setting.projectFolder.title": "Zig Project Folder",
   "setting.projectFolder.description": "The folder that holds build.zig, relative to the project folder, such as engine or packages/engine. Leave it empty when build.zig is in the project folder. The build, test and format commands run there. The setting applies to every project.",
   "setting.projectFolder.placeholder": "engine",
   "setting.projectFolder.patternMessage": "Enter a folder path relative to the project folder, without spaces, a leading slash or .. segments.",
 
   "setting.optimize.title": "Optimize Mode",
-  "setting.optimize.description": "The mode that Build, Build with Summary, Build Step…, Build and Run and Run Tests pass as -Doptimize. Project Default passes nothing, which is Debug in most projects. The other modes need a build.zig that calls standardOptimizeOption.",
+  "setting.optimize.description": "The mode that Build, Build with Summary, Build Step…, Build Step with Arguments…, Build and Run and Run Tests pass as -Doptimize. Project Default passes nothing, which is Debug in most projects. The other modes need a build.zig that calls standardOptimizeOption.",
   "setting.optimize.default": "Project Default",
 
   "setting.buildInTerminal.title": "Show Build in Terminal",
