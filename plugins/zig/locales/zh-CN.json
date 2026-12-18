@@ -1,0 +1,48 @@
+{
+  "plugin.name": "Zig",
+  "plugin.description": "运行 Zig 文件，构建、运行、测试和格式化 Zig 项目，运行 .vscode/tasks.json 中的任务，保存时使用 zig fmt 格式化，并使用 zls 语言服务器。",
+
+  "command.runFile": "Zig：运行文件",
+  "command.build": "Zig：构建",
+  "command.buildSummary": "Zig：构建并显示摘要",
+  "command.buildStep": "Zig：构建步骤…",
+  "command.buildRun": "Zig：构建并运行",
+  "command.buildTest": "Zig：运行测试",
+  "command.fmt": "Zig：格式化项目",
+  "command.runTask": "Zig：运行任务…",
+  "command.runBuildTask": "Zig：运行默认构建任务",
+
+  "button.runFile": "运行文件",
+  "button.build": "使用 Zig 构建",
+  "button.buildTest": "运行 Zig 测试",
+  "button.runTask": "运行任务…",
+
+  "menu.runFile": "运行文件",
+  "menu.build": "构建",
+  "menu.buildSummary": "构建并显示摘要",
+  "menu.buildStep": "构建步骤…",
+  "menu.buildRun": "构建并运行",
+  "menu.buildTest": "运行测试",
+  "menu.fmt": "格式化项目",
+  "menu.runTask": "运行任务…",
+
+  "input.task.title": "任务",
+  "input.task.description": "项目目录中 .vscode/tasks.json 的任务。",
+
+  "input.step.title": "步骤",
+  "input.step.description": "zig build -l 为项目目录中的 build.zig 列出的步骤。",
+
+  "setting.projectFolder.title": "Zig 项目目录",
+  "setting.projectFolder.description": "build.zig 所在的目录，相对于项目目录，例如 engine 或 packages/engine。build.zig 位于项目目录时留空。构建、测试与格式化命令在该目录中运行。此设置对所有项目生效。",
+  "setting.projectFolder.placeholder": "engine",
+  "setting.projectFolder.patternMessage": "请输入相对于项目目录的目录路径，不含空格、开头的斜杠或 .. 段。",
+
+  "setting.optimize.title": "优化模式",
+  "setting.optimize.description": "「构建」「构建并显示摘要」「构建步骤…」「构建并运行」与「运行测试」通过 -Doptimize 传递的模式。「项目默认」不传递任何参数，在多数项目中即 Debug。其他模式要求 build.zig 调用 standardOptimizeOption。",
+  "setting.optimize.default": "项目默认",
+
+  "setting.buildInTerminal.title": "在终端中显示构建",
+  "setting.buildInTerminal.description": "在终端中执行「Zig：构建」。关闭后，构建在后台运行，编译器信息作为诊断显示在相应文件中。",
+
+  "requires.python3": "读取并运行 .vscode/tasks.json 中的任务需要 Python 3。"
+}

@@ -1,0 +1,48 @@
+{
+  "plugin.name": "Zig",
+  "plugin.description": "Run Zig files, build, run, test and format Zig projects, run the tasks of .vscode/tasks.json, format on save with zig fmt, and use the zls language server.",
+
+  "command.runFile": "Zig: Run File",
+  "command.build": "Zig: Build",
+  "command.buildSummary": "Zig: Build with Summary",
+  "command.buildStep": "Zig: Build Step…",
+  "command.buildRun": "Zig: Build and Run",
+  "command.buildTest": "Zig: Run Tests",
+  "command.fmt": "Zig: Format Project",
+  "command.runTask": "Zig: Run Task…",
+  "command.runBuildTask": "Zig: Run Default Build Task",
+
+  "button.runFile": "Run File",
+  "button.build": "Build with Zig",
+  "button.buildTest": "Run Zig Tests",
+  "button.runTask": "Run Task…",
+
+  "menu.runFile": "Run File",
+  "menu.build": "Build",
+  "menu.buildSummary": "Build with Summary",
+  "menu.buildStep": "Build Step…",
+  "menu.buildRun": "Build and Run",
+  "menu.buildTest": "Run Tests",
+  "menu.fmt": "Format Project",
+  "menu.runTask": "Run Task…",
+
+  "input.task.title": "Task",
+  "input.task.description": "The tasks of .vscode/tasks.json in the project folder.",
+
+  "input.step.title": "Step",
+  "input.step.description": "The steps that zig build -l lists for build.zig in the project folder.",
+
+  "setting.projectFolder.title": "Zig Project Folder",
+  "setting.projectFolder.description": "The folder that holds build.zig, relative to the project folder, such as engine or packages/engine. Leave it empty when build.zig is in the project folder. The build, test and format commands run there. The setting applies to every project.",
+  "setting.projectFolder.placeholder": "engine",
+  "setting.projectFolder.patternMessage": "Enter a folder path relative to the project folder, without spaces, a leading slash or .. segments.",
+
+  "setting.optimize.title": "Optimize Mode",
+  "setting.optimize.description": "The mode that Build, Build with Summary, Build Step…, Build and Run and Run Tests pass as -Doptimize. Project Default passes nothing, which is Debug in most projects. The other modes need a build.zig that calls standardOptimizeOption.",
+  "setting.optimize.default": "Project Default",
+
+  "setting.buildInTerminal.title": "Show Build in Terminal",
+  "setting.buildInTerminal.description": "Run Zig: Build in the terminal. When off, the build runs in the background and compiler messages appear as diagnostics in the files.",
+
+  "requires.python3": "The tasks of .vscode/tasks.json are read and run with Python 3."
+}

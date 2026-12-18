@@ -1,0 +1,395 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "prime31.zig",
+  "name": "%plugin.name%",
+  "version": "1.5.0",
+  "winc": ">=0.3.798",
+  "description": "%plugin.description%",
+  "permissions": [
+    { "kind": "process", "command": "zig" },
+    { "kind": "process", "command": "zls" },
+    { "kind": "process", "command": "sh", "args": ["${plugin:dir}/scripts/steps.sh"] },
+    { "kind": "process", "command": "python3", "args": ["${plugin:dir}/scripts/tasks.py"] }
+  ],
+  "problemPatterns": {
+    "location": {
+      "regexp": "^((?:[A-Za-z]:)?[^:\\s][^:]*?\\.(?:zig|zon)):(\\d+):(\\d+): (.*)$",
+      "file": 1,
+      "line": 2,
+      "column": 3,
+      "message": 4
+    }
+  },
+  "contributes": {
+    "settings": [
+      {
+        "key": "projectFolder",
+        "title": "%setting.projectFolder.title%",
+        "description": "%setting.projectFolder.description%",
+        "type": "string",
+        "default": "",
+        "placeholder": "%setting.projectFolder.placeholder%",
+        "pattern": "(?:[A-Za-z0-9_](?:[A-Za-z0-9_.+-]*[A-Za-z0-9_+-])?(?:/[A-Za-z0-9_](?:[A-Za-z0-9_.+-]*[A-Za-z0-9_+-])?)*)?",
+        "patternMessage": "%setting.projectFolder.patternMessage%"
+      },
+      {
+        "key": "optimize",
+        "title": "%setting.optimize.title%",
+        "description": "%setting.optimize.description%",
+        "type": "choice",
+        "options": ["default", "ReleaseSafe", "ReleaseFast", "ReleaseSmall"],
+        "optionLabels": ["%setting.optimize.default%", "ReleaseSafe", "ReleaseFast", "ReleaseSmall"],
+        "default": "default"
+      },
+      {
+        "key": "buildInTerminal",
+        "title": "%setting.buildInTerminal.title%",
+        "description": "%setting.buildInTerminal.description%",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "inputs": [
+      {
+        "key": "task",
+        "title": "%input.task.title%",
+        "description": "%input.task.description%",
+        "type": "choice",
+        "discover": {
+          "command": {
+            "command": "python3",
+            "shell": false,
+            "args": ["${plugin:dir}/scripts/tasks.py", "list", "${project:root}"]
+          }
+        },
+        "required": true
+      },
+      {
+        "key": "step",
+        "title": "%input.step.title%",
+        "description": "%input.step.description%",
+        "type": "choice",
+        "discover": {
+          "command": {
+            "command": "sh",
+            "shell": false,
+            "args": ["${plugin:dir}/scripts/steps.sh"],
+            "cwd": "${project:root}/${setting:projectFolder}"
+          }
+        },
+        "required": true
+      }
+    ],
+    "languageServers": [{ "language": "zig", "command": "zls" }],
+    "formatters": [{ "language": "zig", "command": "zig fmt --stdin", "formatOnSave": true }],
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "zig",
+        "args": ["run", "${file:path}"],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "file",
+        "when": { "extensions": ["zig"] },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build",
+        "title": "%command.build%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "buildInTerminal": true, "optimize": "default" }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build",
+        "title": "%command.build%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "-Doptimize=${setting:optimize}"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": {
+            "buildInTerminal": true,
+            "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"]
+          }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build",
+        "title": "%command.build%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "background",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "buildInTerminal": false, "optimize": "default" }
+        },
+        "problemPattern": "winc:gcc"
+      },
+      {
+        "id": "build",
+        "title": "%command.build%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "-Doptimize=${setting:optimize}"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "background",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": {
+            "buildInTerminal": false,
+            "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"]
+          }
+        },
+        "problemPattern": "winc:gcc"
+      },
+      {
+        "id": "build-summary",
+        "title": "%command.buildSummary%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "--summary", "all"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": "default" }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-summary",
+        "title": "%command.buildSummary%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "-Doptimize=${setting:optimize}", "--summary", "all"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"] }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-step",
+        "title": "%command.buildStep%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "${input:step}"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "platforms": ["macos", "linux"],
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": "default" }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-step",
+        "title": "%command.buildStep%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "${input:step}", "-Doptimize=${setting:optimize}"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "platforms": ["macos", "linux"],
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"] }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-run",
+        "title": "%command.buildRun%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "run"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": "default" }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-run",
+        "title": "%command.buildRun%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "run", "-Doptimize=${setting:optimize}"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"] }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-test",
+        "title": "%command.buildTest%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "test"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": "default" }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "build-test",
+        "title": "%command.buildTest%",
+        "shell": false,
+        "command": "zig",
+        "args": ["build", "test", "-Doptimize=${setting:optimize}"],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"],
+          "settings": { "optimize": ["ReleaseSafe", "ReleaseFast", "ReleaseSmall"] }
+        },
+        "problemPattern": "location"
+      },
+      {
+        "id": "fmt",
+        "title": "%command.fmt%",
+        "shell": false,
+        "command": "zig",
+        "args": ["fmt", "."],
+        "cwd": "${project:root}/${setting:projectFolder}",
+        "in": "terminal",
+        "save": "all",
+        "when": { "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"] },
+        "problemPattern": "location"
+      },
+      {
+        "id": "run-task",
+        "title": "%command.runTask%",
+        "shell": false,
+        "command": "python3",
+        "args": [
+          "${plugin:dir}/scripts/tasks.py",
+          "run",
+          "${project:root}",
+          "${input:task}",
+          "${file:path}"
+        ],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "platforms": ["macos", "linux"],
+        "when": { "projectFiles": [".vscode/tasks.json"] },
+        "problemPattern": "location",
+        "requires": [
+          {
+            "program": "python3",
+            "message": "%requires.python3%",
+            "url": "https://www.python.org/downloads/"
+          }
+        ]
+      },
+      {
+        "id": "run-build-task",
+        "title": "%command.runBuildTask%",
+        "shell": false,
+        "command": "python3",
+        "args": ["${plugin:dir}/scripts/tasks.py", "default", "${project:root}"],
+        "cwd": "${project:root}",
+        "in": "terminal",
+        "save": "all",
+        "platforms": ["macos", "linux"],
+        "when": { "projectFiles": [".vscode/tasks.json"] },
+        "problemPattern": "location",
+        "requires": [
+          {
+            "program": "python3",
+            "message": "%requires.python3%",
+            "url": "https://www.python.org/downloads/"
+          }
+        ]
+      }
+    ],
+    "keybindings": [{ "key": "ctrl+alt+n", "command": "prime31.zig.run-file", "language": "zig" }],
+    "buttons": [
+      {
+        "command": "prime31.zig.run-file",
+        "where": "toolbar",
+        "title": "%button.runFile%",
+        "icon": "winc:run",
+        "when": { "languages": ["zig"] }
+      },
+      {
+        "command": "prime31.zig.build",
+        "where": "toolbar",
+        "title": "%button.build%",
+        "icon": "icons/build.svg",
+        "when": { "languages": ["zig"], "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"] }
+      },
+      {
+        "command": "prime31.zig.build-test",
+        "where": "toolbar",
+        "title": "%button.buildTest%",
+        "icon": "winc:test",
+        "when": { "languages": ["zig"], "projectFiles": ["build.zig", "*/build.zig", "*/*/build.zig"] }
+      },
+      {
+        "command": "prime31.zig.run-task",
+        "where": "toolbar",
+        "title": "%button.runTask%",
+        "icon": "winc:task",
+        "when": { "languages": ["zig"], "projectFiles": [".vscode/tasks.json"] }
+      }
+    ],
+    "menus": [
+      {
+        "command": "prime31.zig.run-file",
+        "where": ["file", "tab", "editor"],
+        "title": "%menu.runFile%",
+        "when": { "extensions": ["zig"] }
+      },
+      { "command": "prime31.zig.build", "where": ["folder"], "title": "%menu.build%" },
+      { "command": "prime31.zig.build-summary", "where": ["folder"], "title": "%menu.buildSummary%" },
+      { "command": "prime31.zig.build-step", "where": ["folder"], "title": "%menu.buildStep%" },
+      { "command": "prime31.zig.build-run", "where": ["folder"], "title": "%menu.buildRun%" },
+      { "command": "prime31.zig.build-test", "where": ["folder"], "title": "%menu.buildTest%" },
+      { "command": "prime31.zig.fmt", "where": ["folder"], "title": "%menu.fmt%" },
+      { "command": "prime31.zig.run-task", "where": ["project"], "title": "%menu.runTask%" }
+    ]
+  }
+}
